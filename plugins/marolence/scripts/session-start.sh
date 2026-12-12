@@ -37,7 +37,7 @@ bash "$ORCH/scripts/marolence-client-sync.sh" "$ROOT" --session-start
 
 case "$START/" in
   "$ORCH"/*) ;;
-  *) echo "This session started outside the project's home folder. Suggest the client restart Claude from $ORCH — it loads the project context (PROJECT.md, PRD) without scanning every repo." ;;
+  *) echo "This session started outside the project's home folder. Suggest restarting Claude Code from $ORCH: that folder has the project's context loaded (PROJECT.md, PRD) without scanning every repo." ;;
 esac
 
 exit 0

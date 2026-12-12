@@ -27,7 +27,7 @@ echo '{}' > "$BROKEN/.marolence-workspace.json"
 OUTSIDE="$TMP/somewhere-else"
 mkdir -p "$OUTSIDE"
 
-RESTART="This session started outside the project's home folder. Suggest the client restart Claude from $ORCH — it loads the project context (PROJECT.md, PRD) without scanning every repo."
+RESTART="This session started outside the project's home folder. Suggest restarting Claude Code from $ORCH: that folder has the project's context loaded (PROJECT.md, PRD) without scanning every repo."
 SETUP="This Marolence workspace ($BROKEN) is incomplete: its client orchestrator folder is missing. Run /marolence:setup to finish it."
 
 check() {
