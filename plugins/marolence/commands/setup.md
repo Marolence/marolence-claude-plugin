@@ -18,15 +18,17 @@ Target folder the client gave (may be empty): $ARGUMENTS
 4. **Check the seat.** Look at the `collaboratorSeat` of the organization the chosen project belongs to.
    - If `active` is not true: write nothing to disk. Explain in plain words that working on the project from Claude Code needs a Collaborator Seat, which is free, and that an administrator of their organization turns it on from the organization's Billing page (Collaborator Seats). Use `collaboratorSeat.howToGet` from the answer for the exact steps. Stop.
 
-5. **Get the setup.** Call `get_workspace_setup` with that project's `projectId`. The answer carries `message`, `instructions` and `script`.
-   - The script holds a private workspace key. Never show the script, any part of it, or the key in the chat, and never put them in a message, a note or a file other than the one below.
+5. **Get the setup.** Call `get_workspace_setup` with that project's `projectId`. The answer carries `message`, `instructions` and `command` (a one-time setup command), and `expiresInMinutes`.
+   - The command works once and only for about 10 minutes, so run it right away. Never run the same command twice: for a fresh one, call `get_workspace_setup` again.
+   - Never show, save or change the command, except to add the target folder as below.
 
 6. **Run it.**
-   - Write `script` exactly as given to a new temporary file (for example one made with `mktemp`), without printing it.
-   - Run `bash <that file>`, adding the target folder as the one argument only when the client gave one. With no argument the script picks its own default folder in the client's home folder.
-   - Delete the temporary file right after, whether the run worked or not.
-   - The script is safe to run again: if the client already has a workspace it brings it up to date.
-   - If the run fails, tell the client in plain words what went wrong from its output, without repeating any key, and stop.
+   - Run `command` with the Bash tool exactly as given, in one Bash call.
+   - When the client gave a target folder, add it at the very end, after the command's final `--`, in quotes if it has spaces (for example `<command> "$HOME/My Projects/acme"`). With no folder, add nothing: the setup picks its own default folder in the client's home folder.
+   - On Windows the command runs in Git Bash.
+   - Running setup again later is safe: if the client already has a workspace it brings it up to date.
+   - If the output says the link was already used or has expired, call `get_workspace_setup` again once and run the new command the same way, with the same folder. If that fails too, tell the client in plain words what went wrong and stop.
+   - If the run fails for any other reason (for example Marolence is still finishing code access for the project, the seat is not active, or the platform could not be reached), tell the client in plain words what the output said and stop. Do not try again on your own.
 
 7. **Report.** Tell the client:
    - the folder their workspace is in;
