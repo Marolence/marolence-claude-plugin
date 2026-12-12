@@ -1,0 +1,9 @@
+{
+  "name": "marolence-claude-plugin",
+  "private": true,
+  "description": "Marolence Claude Code plugin marketplace",
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "verify:full": "node scripts/verify.mjs"
+  }
+}

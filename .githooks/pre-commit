@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Quality gate: every commit must pass `npm run verify`.
+set -e
+npm run verify

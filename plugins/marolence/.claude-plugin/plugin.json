@@ -1,0 +1,8 @@
+{
+  "name": "marolence",
+  "description": "Work with Marolence from Claude Code: the PRD Collaborator connector, the client skills, /marolence:setup and the workspace session sync.",
+  "author": {
+    "name": "Marolence"
+  },
+  "homepage": "https://www.marolence.com"
+}
