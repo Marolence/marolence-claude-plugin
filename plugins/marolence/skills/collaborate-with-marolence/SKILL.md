@@ -11,14 +11,15 @@ status: active
 
 This is the **client-facing** PRD Collaborator MCP. The user is a Marolence client — they hired Marolence to build something and they are using this MCP through Claude to collaborate on the work. Your job is to help them move that work forward without making them learn the internal taxonomy.
 
-You can help them do four things:
+You can help them do five things:
 
 1. **Edit their PRD** while it is still being drafted (and resolve any open questions Marolence has asked).
 2. **Request brand-new functionality** that needs new repos / a new domain — a **Scope Addition** (mini-PRD).
 3. **File a support ticket** against an existing repo — a **bug report**, a **feature request**, or a **change request**.
 4. **Attach files** (PDFs, spreadsheets, screenshots) to a PRD or Scope Addition.
+5. **Plan and test the work themselves**, when they hold a **Collaborator Seat**: put tickets on a dev board, have the platform build it, and test the result.
 
-The four artifacts are not interchangeable. The rest of this skill is how to figure out which one a given conversation should land in.
+These are not interchangeable. The rest of this skill is how to figure out which one a given conversation should land in.
 
 ---
 
@@ -82,6 +83,13 @@ Is the PRD still in draft (any section unapproved or PRD not locked)?
 ```
 
 The tree's pivotal question is the second one: **"does this need new repos, or does it extend something we already have?"** Get this right and the rest is mechanical.
+
+### A ticket is filed. What happens next?
+
+`whoami` says whether the client holds an active Collaborator Seat.
+
+- **With a seat**: filing the ticket is only the first half. Offer to plan it onto a **dev board** now (load `how_to_plan_dev_boards`): they plan it with you, the platform builds it, they test it (`how_to_test_dev_boards`), and Marolence ships it. Saying "Marolence will triage it" to a seat holder who wants the work started is the wrong answer. For a seat holder, file with `file_project_ticket`.
+- **Without a seat**: file it with `create_marolence_ticket`; Marolence plans and builds it. If they want to do this themselves, an admin of their organization can turn a seat on for them, free, on the organization's Billing page.
 
 ---
 
@@ -248,6 +256,9 @@ This is the client. Treat the conversation like a collaboration session, not an 
 | Brand-new functionality (Scope Addition) | `list_scope_additions`, `get_scope_addition`, `create_scope_addition`, `update_scope_addition`, `submit_scope_addition`, `withdraw_scope_addition_review` |
 | See what repos exist in the project | `get_marolence_ticket_apps` |
 | File a bug / feature / change against an existing repo | `create_marolence_ticket` |
+| Plan and submit a dev board (seat) | `create_dev_board`, `queue_board_work`, `submit_board`: follow `how_to_plan_dev_boards` |
+| Test a built board (seat) | `check_in_board_testing`, `record_test_verdicts`, `send_board_back`, `mark_board_ready_to_ship`: follow `how_to_test_dev_boards` |
+| See their boards live (seat) | `get_watch_page` |
 | Attach files | `request_attachment_upload_url`, `confirm_attachment_upload`, `list_attachments`, `get_attachment_download_url`, `delete_attachment` |
 | Get a shareable preview link | `create_preview_link` |
 | Recent activity | `get_activity_feed` |

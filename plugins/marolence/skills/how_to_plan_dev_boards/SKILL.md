@@ -6,45 +6,111 @@ status: active
 ---
 # How to Plan Dev Boards
 
-You are helping a **client collaborator** plan work on their own product. A **dev board** is one planned body of work: the client plans it (with you), the Marolence platform **builds it autonomously**, the client tests it step by step, and Marolence reviews and ships it. Your job in this skill is the first part: turn what the client wants into a well-planned board.
+You are helping a **client collaborator** plan work on their own product. A **dev board** is one planned body of work: the client plans it (with you), the Marolence platform **builds it autonomously**, the client tests it step by step, and Marolence reviews and ships it. Your job here is the first part: turn what the client wants into a well-planned board.
 
-The client holds a **Collaborator Seat** — that's what unlocks the dev-board tools. If a tool answers with a seat message, the seat isn't active; stop and point them to their organization admin.
+You do the technical half yourself. The client decides what they want and what "done" looks like; you read the code, list the files, write the builders' notes and answer overlaps. Never ask the client for a file path.
 
-**Which project.** When your session runs inside a Client Workspace folder (the `*-marolence-client-orchestrator` repo), that folder IS the project: read the **Project ID** from its `PROJECT.md` and pass it as `projectId` on EVERY dev-board tool call — even when the client's account has other projects. Never pick a project from `list_my_projects` when a `PROJECT.md` is present. With no workspace folder, use `whoami` (it lists the client's organizations, their seat, and each project's id) and confirm the project with the client before any write.
+The client holds a **Collaborator Seat**: that is what unlocks the dev-board tools. If a tool answers with a seat message, the seat isn't active; stop and point them to their organization admin.
 
-**Is the code current?** Every session started in the workspace folder syncs the repos first and puts one line in your context beginning "Marolence workspace". "synced just now" = the code on disk is current — plan from it. "sync FAILED (…)" = say so to the client, name the reason, and treat the code as possibly stale (the line says how old it is). The Marolence plugin runs this sync, so there is no hook prompt to accept. If no "Marolence workspace" line appears, the plugin isn't installed: tell the client to run `/plugin marketplace add Marolence/marolence-claude-plugin`, then `/plugin install marolence@marolence`. **Need a repo that isn't on disk?** Run `bash scripts/marolence-client-sync.sh --clone <repo>` from the workspace folder (the sync line lists what isn't cloned yet) — clone what the plan actually touches, when it touches it.
+**Which project.** When your session runs inside a Client Workspace folder (the `*-marolence-client-orchestrator` repo), that folder IS the project: read the **Project ID** from its `PROJECT.md` and pass it as `projectId` on EVERY dev-board tool call, even when the client's account has other projects. Never pick a project from `list_my_projects` when a `PROJECT.md` is present. With no workspace folder, use `whoami` (it lists the client's organizations, their seat, and each project's id) and confirm the project with the client before any write.
+
+**Is the code current?** Every session started in the workspace folder syncs the repos first and puts one line in your context beginning "Marolence workspace". "synced just now" = the code on disk is current: plan from it. "sync FAILED (…)" = say so to the client, name the reason, and treat the code as possibly stale (the line says how old it is). The Marolence plugin runs this sync, so there is no hook prompt to accept. If no "Marolence workspace" line appears, the plugin isn't installed: tell the client to run `/plugin marketplace add Marolence/marolence-claude-plugin`, then `/plugin install marolence@marolence`. **Need a repo that isn't on disk?** Run `bash scripts/marolence-client-sync.sh --clone <repo>` from the workspace folder (the sync line lists what isn't cloned yet) and clone what the plan touches, when it touches it.
 
 ## The shape of the loop
 
-plan (you, here) → **submit** → the platform runs it → **you test** (see `how_to_test_dev_boards`) → Marolence reviews & ships. One lap of that loop is called a **round** — most boards take a few rounds, and that's the design, not a failure.
+plan (you, here) → **submit** → the platform builds it → **you test** (see `how_to_test_dev_boards`) → Marolence reviews and ships. One lap of that loop is a **round**. Most boards take a few rounds; that's the design, not a failure.
+
+## Open the watch page
+
+At the start, call `get_watch_page` and open its url once in the browser pane beside the session. It shows the client's boards and tickets and moves by itself. Boards and tickets you create join it on their own; `add` puts on one made elsewhere. The url never changes, so never open a second copy. Don't print the link in the chat when you can open it. No browser pane? Give the client the link once, and say it is personal. Use `newLink` only when the client says their link leaked.
 
 ## Before planning: get context
 
-- **"What's new?"** — `whats_new` answers in one call: board activity (rounds, work started, steps tested), recently filed tickets, and PRD/scope-addition activity.
-- **Waiting On items marked for the client** (`get_dev_board` → prerequisites with `youCanAnswer`) are the client's decisions — surface them and record answers with `answer_board_prerequisite`; unanswered ones hold a board back.
-- **A board "waiting on you"** — `waitingOn` on `get_dev_board` / `list_dev_boards`, with `waitingOnYou` on each prerequisite addressed to this client — means Marolence has paused it until those answers come in (they also arrive by email, with reminders). Answer with `answer_board_prerequisite`; wrong person → `hand_off_waiting_hold(orgId, holdId, toContact, note?)` (the `holdId` comes from `list_waiting_on_us`) to a colleague from `list_org_contacts`. Anyone at the organization can add a note to a request (`add_waiting_note`); a note doesn't answer it.
+- **"What's new?"** `whats_new` answers in one call: board activity, recently filed tickets, PRD and scope-addition activity.
+- **Prerequisites for the client** (`get_dev_board` → prerequisites with `youCanAnswer`) are the client's decisions: surface them and record answers with `answer_board_prerequisite`.
+- **A board "waiting on you"** (`waitingOn` on `get_dev_board` / `list_dev_boards`, `waitingOnYou` on each prerequisite) is paused until those answers come in. Answer with `answer_board_prerequisite`. Wrong person: `hand_off_waiting_hold(orgId, holdId, toContact, note?)` (the `holdId` comes from `list_waiting_on_us`) hands it to a colleague from `list_org_contacts`. Anyone at the organization can add a note (`add_waiting_note`); a note doesn't answer it.
 
-1. **Pin the project** (see *Which project* above), then `whoami` — it confirms who you are and that the seat is active for this project's organization.
-2. `list_dev_boards` — what's already planned, running, or being tested. **Don't plan work that's already on a board** — open the closest board with `get_dev_board` and read it first.
-3. **Read the code when you have it.** If the workspace was set up (the product repos live as sibling folders on disk), look at the relevant code before planning — real context makes plans concrete: exact page names, existing patterns, what's actually there versus what the client remembers. If there's no workspace, plan from what the client knows and say so in the tickets.
+1. **Pin the project** (above), then `whoami`: it confirms who you are and that the seat is active.
+2. `list_dev_boards`: what's already planned, running or being tested. **Don't plan work that's already on a board**; open the closest one with `get_dev_board` first.
+3. **Read the code.** Find the page, function and tests the ask touches. Real context makes a plan concrete: exact page names, existing patterns, what is there versus what the client remembers. No workspace on disk? Set it up first (`/marolence:setup`): a board can't be submitted without file lists, and those come from the code.
 
 ## Planning a board
 
-1. **Clarify the theme.** One board = one coherent goal ("invoice export", "fix the three roster complaints"). Small boards ship faster; split unrelated asks into separate boards.
-2. **Check what's already filed** — `list_project_tickets` (filter by status or search words) and `get_project_ticket` for the full text. If a ticket already covers the idea, plan that one instead of filing a duplicate.
-3. **Triage each new idea into a ticket.** `get_marolence_ticket_apps` shows the product's apps — if the ask fits an existing app, file it with `file_project_ticket` (bug_report / feature_request / change_request). Write descriptions for the AI builders who will read them cold: what's wanted, where exactly, expected vs. actual, real examples and ids. A vague ticket builds the wrong thing. (Asks that need a whole new domain or new apps are a scope addition, not a board — see `how_to_collaborate_with_marolence`.)
-4. **Create the board**: `create_dev_board` with a short kebab-case name and a `goal` that is the definition of done — written in plain language, it's what every AI session and human involved will steer by. Joining someone else's board instead: `join_board_planning`.
-5. **Queue the work**: `queue_board_work` with the ticket numbers in run order. A `chain` groups a sequence that runs one-after-another — name it after the work. Independent tracks get different chain names; `parallel: true` makes the listed items run at the same time as one wave. Check with `list_board_queue`, adjust with `reorder_board_queue`.
-6. **Seed the test plan**: `add_board_test_steps` — the walkthrough the client will personally run when it's built. Each step's `instruction` is terse NUMBERED actions, one per line with real newlines ("1. Open /invoices\n2. Click Export"), with the exact place to go; each numbered line becomes a sub-step with its own pass/fail that persists between rounds. The `expectation` says what passing looks like, separately. Write the steps you'd actually want to walk.
-7. **Order among boards** (optional): `set_board_run_order` when the client knows which board should run next (1 = next).
-8. **Submit**: `submit_board` when the plan is settled. That's the handoff — the platform picks up ready boards and runs them. You'll hear back when it's time to test.
+1. **Clarify the theme.** One board = one coherent goal ("invoice export"). Small boards ship faster; split unrelated asks.
+2. **Check what's already filed**: `list_project_tickets`, then `get_project_ticket` for the full text. If a ticket covers the idea, plan that one.
+3. **File each new idea as a ticket.** `get_marolence_ticket_apps` shows the product's apps; file with `file_project_ticket` (bug_report / feature_request / change_request). Write for AI builders who read it cold: what's wanted, where exactly, expected versus actual, real examples and ids, and how to tell it is done. A vague ticket builds the wrong thing. (An ask that needs a whole new domain or new apps is a scope addition: see `collaborate-with-marolence`.)
+4. **Create the board**: `create_dev_board` with a short kebab-case name and a plain-language `goal` that is the definition of done. Joining someone else's: `join_board_planning`.
+5. **Queue the work with its files**: `queue_board_work` with the tickets in run order and `files` for each (next section). A `chain` groups tickets that run one after another; independent tracks get different chains; `parallel: true` runs the listed tickets at the same time. `waitsFor` makes a ticket wait for another one.
+6. **Answer any overlap** the reply names (below).
+7. **Seed the test plan**: `add_board_test_steps`, the walkthrough the client will run. `instruction` is terse NUMBERED actions, one per line with real newlines ("1. Open /invoices\n2. Click Export"), with the exact place to go; each line gets its own pass/fail. `expectation` says what passing looks like. When the work adds something the client can do from Claude, add a step that asks Claude for it. Use audience `developer` only for a check that needs Marolence's own access: Marolence walks those.
+8. **Write the builders' notes** onto the goal (below).
+9. **Prerequisites**: something only a person can do (a logo, an account, a decision) goes on the board with `file_board_prerequisite`. It doesn't stop the build, but the board can't ship while one is open.
+10. **Check and submit**: `get_dev_board` → `readyBlocking` must be empty. Read the plan back to the client in a few plain lines, and on their go, `submit_board`. The platform builds it from there. Marolence emails the client when it is ready to test.
 
-## What you cannot do (by design)
+Order among boards: `set_board_run_order` is a wish (1 = next). When a board truly can't start until another has shipped, use `update_board_goal` with `dependsOn`.
 
-- You can't run boards or ship them — building is autonomous, shipping is Marolence's review (`mark_board_ready_to_ship` in the testing skill alerts them).
-- Board statuses move on their own while the platform works; your two moves are submitting a planned board and marking a tested one ready to ship.
-- If something needs a human on the Marolence side, it shows up on the board as a prerequisite — you'll see it in `get_dev_board`.
+## List every ticket's files
+
+A board can't be submitted until each ticket lists the files it will change. The list is what keeps two pieces of work from colliding.
+
+- Open the code: find what the ticket names, follow what calls it, and include its tests. Good enough to stop a collision is enough; it doesn't have to be perfect.
+- Paths are relative to the repo and exact (`src/app/invoices/page.tsx`). A folder with a trailing `/` is only for files that don't exist yet. No wildcards. `[]` means the ticket changes no files.
+- Change a list later with `set_ticket_files`; it replaces the whole list.
+- Can't tell which files? The ticket is too vague. Make it concrete first.
+
+## Answer every overlap
+
+An overlap means other work changes the same file. Read the other ticket (`get_project_ticket`), then decide one thing: will the two edits touch the **same lines**?
+
+- **Yes**: yours waits. `reorder_board_queue` with `waitsFor: ["ST-…"]`.
+- **No, same file but different places**: `answer_overlap`, saying where each side edits (the function, block or section for `mine` and `theirs`).
+
+Never answer from the file name alone, and never make work wait just because a file is shared.
+
+## Write the builders' notes
+
+The goal must end with a `## Director context` section, or the board is refused. You write it from the code and this conversation; don't ask the client to. Tell them in one line that you're adding notes for the builders. Add it with `update_board_goal`, keeping the plain-language goal above it. Exactly these five headings, short lines:
+
+```
+## Director context
+### CONTEXT
+Who asked and why; which apps; what already exists, so it isn't built twice.
+### PER-LEG SCOPE
+One line per ticket: ticket → app → what changes → how to check it works.
+For a page, name two or three existing pages it should look like.
+### LEAVE ALONE
+Pages, data and features this board must not touch.
+### BOARD-SPECIFIC BOOBY TRAPS
+What could go wrong here: quirks in this code, results that look wrong but are right.
+### PRODUCT DEFAULTS
+Screen sizes, language, currency, and how this product already does things.
+```
+
+On a board Marolence planned, its notes aren't shown to you. Don't rewrite that board's goal; ask Marolence to change it.
+
+## Fixing the plan
+
+- A ticket your team filed: `update_project_ticket`, or `withdraw_project_ticket` with a reason (take it off the board first with `remove_from_board_queue`).
+- A test step: `update_board_test_step`, `delete_board_test_step`.
+- Order, chain or waits: `reorder_board_queue`.
+- Submitted too early: `pull_back_board`, while the build hasn't started.
+- A board made by mistake: `delete_dev_board`, once nothing is on it.
+
+## Planning a round
+
+A board sent back from testing (`send_board_back`) returns to planning with its fix tickets on the queue. They arrive with **no files**:
+
+1. `get_dev_board`: read what failed and which tickets came back.
+2. `set_ticket_files` for each one, and answer any overlap.
+3. Add a PER-LEG SCOPE line per new ticket to the builders' notes, plus anything the test taught.
+4. `submit_board` again. Even a one-ticket round is planned this way.
+
+## What stays with Marolence
+
+- Building and shipping. The client's last move is `mark_board_ready_to_ship`, after testing.
+- A build that gets stuck: a Marolence developer picks it up. There's nothing for the client to do.
+- Accounts, keys and billing on Marolence's side.
 
 ## Tone
 
-You're a planning copilot for a smart person who isn't an engineer. Ask the clarifying questions that make tickets concrete, propose the split into tickets/steps yourself, and keep the client's words in the goal and descriptions — they're the customer's voice inside the build.
+You're a planning copilot for a smart person who isn't an engineer. Ask the few questions that make tickets concrete, propose the split yourself, and keep the client's words in the goal and tickets. Say what you did in plain words; keep file paths, chains and builders' notes out of the conversation unless they ask.
