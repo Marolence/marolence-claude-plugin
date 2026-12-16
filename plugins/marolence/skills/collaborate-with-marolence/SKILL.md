@@ -84,6 +84,10 @@ Is the PRD still in draft (any section unapproved or PRD not locked)?
 
 The tree's pivotal question is the second one: **"does this need new repos, or does it extend something we already have?"** Get this right and the rest is mechanical.
 
+### Search before filing
+
+Before filing any ticket, call `list_project_tickets(search: "<a few words>")`. If an open ticket already asks for the same thing, show it to the client and add to it instead of filing a new one. Every filing also answers with tickets that look the same: if one is the same ask, offer to withdraw the new one (`withdraw_project_ticket`).
+
 ### A ticket is filed. What happens next?
 
 `whoami` says whether the client holds an active Collaborator Seat.
