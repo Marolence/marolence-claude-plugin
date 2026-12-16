@@ -86,7 +86,7 @@ The tree's pivotal question is the second one: **"does this need new repos, or d
 
 ### Search before filing
 
-Before filing any ticket, call `list_project_tickets(search: "<a few words>")`. If an open ticket already asks for the same thing, show it to the client and add to it instead of filing a new one. Every filing also answers with tickets that look the same: if one is the same ask, offer to withdraw the new one (`withdraw_project_ticket`).
+Before filing any ticket, call `list_project_tickets(search: "<a few words>")`. If an open ticket already asks for the same thing, show it to the client and add to it instead of filing a new one. Search can miss things: when it finds nothing useful, try fewer words or list without search, reading the whole list is fine. Every filing also answers with tickets that look the same: if one is the same ask, offer to withdraw the new one (`withdraw_project_ticket`).
 
 ### A ticket is filed. What happens next?
 
