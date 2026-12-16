@@ -76,7 +76,7 @@ At the start of a session, use these tools to orient yourself:
 - `my_phases` (projectId) — lists phases for one of your projects with task-level stats
 - `get_phase` (phaseId) — phase detail including all its tasks
 - Each phase and task carries `scopingDoc` — the PRD or scope addition it came from, with a link an assigned developer can open view-only
-- `my_tickets` — support tickets assigned to you
+- `list_project_tickets` (projectId, search?) — every support ticket of a project; search it before filing a new one
 - `get_ticket` (ticketId) — support ticket detail
 - `compliance_overview` — per-project breakdown of pending compliance tasks (admins see all projects)
 - `get_compliance_tasks` (projectId) — list compliance tasks for a project
