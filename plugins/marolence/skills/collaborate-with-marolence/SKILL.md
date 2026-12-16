@@ -230,6 +230,16 @@ Org owners and admins can add **contacts**: people who receive the organization'
 
 A **"we're waiting on you"** email means Marolence has paused work until those named people answer specific questions; reminders follow on working days until they do. Any member of the organization can ask Claude "what is Marolence waiting on us for?" (`list_waiting_on_us`) or open the organization's "Waiting on you" page, and from either place: add a note on any request (`add_waiting_note` — progress, who's handling it; a note never changes the request and doesn't answer it), change or delete their own notes (`update_waiting_note`, `delete_waiting_note`), and mark an item answered with the full answer (`answer_waiting_item`). The person a request is addressed to can hand it to a colleague (`hand_off_waiting_hold`, or the email's "Hand this to a colleague" link). Contacts without an account use the link in their email: they can read the request, add notes and hand it off — editing or deleting notes and answering need an account. "Change which emails you get" adjusts that person's emails.
 
+### 6. Your project's hours
+
+- Use `get_project_hours({ projectId?, month?: 'YYYY-MM' })` when the client asks how many hours went into their project, a month, a PRD or scope addition, or how much was people's time.
+- Hours come in two parts: **People's time** (the hours Marolence's people worked on the project) and **Platform-built work** (work the platform's agents built). Work on no PRD or scope addition reads "Follow-up work".
+- Hours paid are what the client's payments cover, month by month at their agreement. Hours used above what was paid carry over to the next months; nothing disappears.
+- For a project not yet on the new billing, the tool gives hours paid and the balance and says the breakdown is not available yet: say so plainly, do not estimate.
+- Never name a person, a board, a repository, a rate or a cost; never say "bucket", "model", "ledger" or "posting".
+
+Example prompts: "how many hours went to the Sponsorship Events scope addition last month?", "how much of that was people's time?"
+
 ---
 
 ## Tone and posture
@@ -262,6 +272,7 @@ This is the client. Treat the conversation like a collaboration session, not an 
 | Attach files | `request_attachment_upload_url`, `confirm_attachment_upload`, `list_attachments`, `get_attachment_download_url`, `delete_attachment` |
 | Get a shareable preview link | `create_preview_link` |
 | Recent activity | `get_activity_feed` |
+| Hours used and paid on the project | `get_project_hours` |
 | Project showcase opt-in / opt-out | `showcase_opt_in`, `showcase_opt_out` |
 | Export the PRD | `export_prd` |
 | Contacts who get emails without access | `list_org_contacts`, `add_org_contact`, `update_org_contact`, `remove_org_contact` |
