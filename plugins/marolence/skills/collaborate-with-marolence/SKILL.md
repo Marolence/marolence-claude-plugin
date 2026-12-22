@@ -168,6 +168,13 @@ Sort before you write. A first PRD that holds everything the client mentioned co
 5. A connection to a system the client already pays for is usually cheap and useful early: read-only connections fit the foundation; anything that writes to that system, or any custom software for a gap, is usually a Scope Addition.
 6. Never drop what the client asked for: a capability moved out of the PRD is written down as a Scope Addition in the same sitting, so nothing they said is lost.
 
+#### Everything in the PRD is built together
+
+1. Everything in the PRD is built in one go once it is finalized. Do not write a build order inside it: no "X first, then Y" in features, risks or mitigations, and no roadmap phases that split the PRD's own features into a build sequence.
+2. The PRD's roadmap shows one build phase holding every PRD feature. Later roadmap phases may describe using it (rollout, living with it, choosing what comes next), never building more of it.
+3. If something should come later, or only after the client has used the rest, it does not go in the PRD: it becomes its own Scope Addition. Scope Additions are how order is expressed. Each is approved and built on its own, after the PRD.
+4. Test while drafting: "Is the client fine with this being built at the same time as everything else in the PRD?" If not, move it to a Scope Addition.
+
 #### Filling in the sections
 
 Use `list_sections(projectId)` to see what's there and which sections are 1:1 vs 1:many. Then:
@@ -176,6 +183,28 @@ Use `list_sections(projectId)` to see what's there and which sections are 1:1 vs
 - **1:many sections** (features, integrations, risks, metrics, gtm-phases, roadmap-phases) → `create_record(projectId, sectionType, data="<JSON>")` to add an entry; `update_section(..., recordId="...")` to edit one.
 - **Features and integrations carry the MCP deliverable.** A `features` record's `acceptanceCriteria` names the tools Claude gets for the feature (list / get / create / update / stage-change …), not only UI outcomes. UI-only acceptance criteria are incomplete. An integration record's `dataNeed` states what the proxy exposes to Claude — which operations become tools — not just which data moves. Draft them that way on the first pass — review rejects records that lack this.
 - **Open questions** → use `resolve_open_question(projectId, recordId, resolution)` — clients answer questions, they don't create or edit them.
+
+**Field reference** (`data` is a JSON string):
+
+| Section (`sectionType`) | Fields |
+|---|---|
+| `overview` | productName, oneLiner, description, industry, positioning, whyNow, inspirations |
+| `target-user` | primaryIcp, burningPain, behavioralProfile, secondaryUsers |
+| `core-experience` | interactionModel, designPrinciples, engagementLoop, keyUxFlows |
+| `pricing` | model, tiers, rationale, revenueTarget, unitEconomics |
+| `features` | name, purpose, specification, acceptanceCriteria, priority, complexity, dependencies |
+| `integrations` | name, dataNeed, source, priority, costEstimate, risks, researchNeeded ("yes"/"no" as text, not true/false), researchQuestions |
+| `risks` | description, severity, mitigation |
+| `metrics` | name, target, timeframe, type, measurement |
+| `gtm-phases` | name, timeframe, goals, channels |
+| `roadmap-phases` | name, timeframe, focus, repos, features |
+
+`list_sections` returns camelCase keys (targetUser, gtmPhases); `sectionType` takes the kebab-case names above.
+
+- **Escaping:** escape quotes only inside the JSON `data` string of `update_section` / `create_record`. `create_scope_addition` and `update_scope_addition` fields are plain text: write quotes as-is, never `\"` (it is stored with the backslash).
+- **Duplicate check:** after creating several records or scope additions, call `list_sections` / `list_scope_additions` and look for duplicate names; a retried call can land twice. Clients cannot delete records via MCP: rename the extra ("DUPLICATE (delete) …") and tell Marolence, or delete it in the website's Edit dialog.
+- **Unknowns become research questions:** when a fact is not known yet (which calendar or tool the client uses, a sender address, a retention period), do not write a guess as fact. Write the assumption plainly ("assumes Google Calendar") and put the question in the integration's `researchQuestions` (`researchNeeded` "yes"), so review and the client see it.
+- **Keep scope matched to the ask:** build what the client asked for. Protections they did not ask for (security, compliance, regulatory handling) go in Risks as mitigations of the features in scope, never as new features or Scope Additions unless the client asks. Prefer designing a feature to avoid a heavy requirement over adding a program to meet it.
 
 When the client is satisfied that the PRD reflects what they want, `submit_prd_for_review(projectId)` hands it to the Marolence team. They will approve sections or send them back with feedback / new open questions.
 
@@ -188,7 +217,7 @@ create_scope_addition(projectId, name, briefDescription?, purpose?, specificatio
                      acceptanceCriteria?, priority?, complexity?, dependencies?, integrations?)
 ```
 
-A Scope Addition is a **mini-PRD**. Help the client fill in as much as possible before submitting — `name`, `briefDescription` (1-2 tight sentences that downstream pipelines read), `purpose` (the business case), `specification` (how it should work), `acceptanceCriteria` (how Marolence will know it's done — it names the tools Claude gets for the feature (list / get / create / update / stage-change …), not only UI outcomes; UI-only acceptance criteria are incomplete), `integrations` (for a system the client already uses, what the proxy exposes to Claude — which operations become tools — not just which data moves). Priority is `must-have | should-have | nice-to-have`.
+A Scope Addition is a **mini-PRD**. Help the client fill in as much as possible before submitting — `name`, `briefDescription` (1-2 tight sentences that downstream pipelines read), `purpose` (the business case), `specification` (how it should work), `acceptanceCriteria` (how Marolence will know it's done — it names the tools Claude gets for the feature (list / get / create / update / stage-change …), not only UI outcomes; UI-only acceptance criteria are incomplete), `integrations` (for a system the client already uses, what the proxy exposes to Claude — which operations become tools — not just which data moves). Priority is `must-have | should-have | nice-to-have`. `dependencies` names the PRD features it builds on and any other Scope Addition it uses, and says what still works without that Scope Addition (e.g. "pre-filling fees needs Engagement Letters; invoicing works without it"); each Scope Addition must still be approvable on its own. These fields are plain text: write quotes as-is (see Escaping in section 1), and check for duplicates after creating several.
 
 You can revise with `update_scope_addition(id, ...)` while it's in draft. Submit with `submit_scope_addition(id)`. If the client wants to pull it back before Marolence picks it up, `withdraw_scope_addition_review(id)`.
 
@@ -236,10 +265,9 @@ A **"we're waiting on you"** email means Marolence has paused work until those n
 
 ### 6. Your project's hours
 
-- Use `get_project_hours({ projectId?, month?: 'YYYY-MM' })` when the client asks how many hours went into their project, a month, a PRD or scope addition, or how much was people's time.
+- Use `get_project_hours({ projectId?, month?: 'YYYY-MM' })` when the client asks how many hours went into their project, a month, a PRD or scope addition, or how much was people's time; `get_organization_hours` answers the same across all of the organization's projects, with consultations as their own rows.
 - Hours come in two parts: **People's time** (the hours Marolence's people worked on the project) and **Platform-built work** (work the platform's agents built). Work on no PRD or scope addition reads "Follow-up work".
 - Hours paid are what the client's payments cover, month by month at their agreement. Hours used above what was paid carry over to the next months; nothing disappears.
-- For a project not yet on the new billing, the tool gives hours paid and the balance and says the breakdown is not available yet: say so plainly, do not estimate.
 - Never name a person, a board, a repository, a rate or a cost; never say "bucket", "model", "ledger" or "posting".
 
 Example prompts: "how many hours went to the Sponsorship Events scope addition last month?", "how much of that was people's time?"
@@ -276,8 +304,7 @@ This is the client. Treat the conversation like a collaboration session, not an 
 | Attach files | `request_attachment_upload_url`, `confirm_attachment_upload`, `list_attachments`, `get_attachment_download_url`, `delete_attachment` |
 | Get a shareable preview link | `create_preview_link` |
 | Recent activity | `get_activity_feed` |
-| Hours used and paid on the project | `get_project_hours` |
-| Project showcase opt-in / opt-out | `showcase_opt_in`, `showcase_opt_out` |
+| Hours used and paid on the project or the whole organization | `get_project_hours`, `get_organization_hours` |
 | Export the PRD | `export_prd` |
 | Contacts who get emails without access | `list_org_contacts`, `add_org_contact`, `update_org_contact`, `remove_org_contact` |
 | What Marolence is waiting on you for | `list_waiting_on_us`, `add_waiting_note`, `update_waiting_note`, `delete_waiting_note`, `answer_waiting_item`, `hand_off_waiting_hold` |
@@ -297,6 +324,8 @@ This is the client. Treat the conversation like a collaboration session, not an 
 | Submitted a Scope Addition that was actually a modification | Used Scope Addition for "change how feature X works" | Modifications are `change_request` tickets; Scope Additions only **add** scope |
 | Feature / Scope Addition drafted with UI-only acceptance criteria | Treated the screens as the product | Add the tools Claude gets (what the client can do from Claude) — that is the deliverable, the admin site is the second surface; review rejects without it |
 | One huge first PRD | Everything the client mentioned went into features | Foundation in the PRD, each larger piece as its own optional Scope Addition |
+| Build order inside the PRD | Roadmap or risks say "build X first, then Y" for PRD features | One build phase for the whole PRD; anything that should come later becomes a Scope Addition |
+| PRD grew a compliance program | Added protections as features | Keep scope to the ask; protections go in Risks as mitigations |
 
 ---
 
