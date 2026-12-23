@@ -208,6 +208,8 @@ Use `list_sections(projectId)` to see what's there and which sections are 1:1 vs
 
 When the client is satisfied that the PRD reflects what they want, `submit_prd_for_review(projectId)` hands it to the Marolence team. They will approve sections or send them back with feedback / new open questions.
 
+Three clickable mockups are made after the PRD is reviewed. Before submitting, ask the person whether the client already has a website, a brand or a look the mockups should follow. Pass it as `mockupNotes`: `all` for every mockup (for example "Use this website for the mockup look: https://client-site.com/"), or `1` / `2` / `3` for one mockup. The designer follows a starting note on the first version, so no redo is needed. A site's address in the note is enough: the designer opens it. If the person says there is nothing to follow, submit without it.
+
 Architecture is **internal/team-only** — clients can't see or edit it. If the client asks "what's the architecture?", explain that it's Marolence's job to design, and they'll see it reflected in the actual repos once built. The carve-out: **what Claude can do** (the tools per feature, the operations per integration) is client scope and the client owns it — it lives in `features` / `integrations` / `core-experience`; **how it is hosted** (which service, endpoints, auth) is architecture and stays with Marolence. Never let a tool list get dropped as "architecture".
 
 ### 2. Scope Additions (brand-new functionality, at any PRD status)
@@ -219,7 +221,7 @@ create_scope_addition(projectId, name, briefDescription?, purpose?, specificatio
 
 A Scope Addition is a **mini-PRD**. Help the client fill in as much as possible before submitting — `name`, `briefDescription` (1-2 tight sentences that downstream pipelines read), `purpose` (the business case), `specification` (how it should work), `acceptanceCriteria` (how Marolence will know it's done — it names the tools Claude gets for the feature (list / get / create / update / stage-change …), not only UI outcomes; UI-only acceptance criteria are incomplete), `integrations` (for a system the client already uses, what the proxy exposes to Claude — which operations become tools — not just which data moves). Priority is `must-have | should-have | nice-to-have`. `dependencies` names the PRD features it builds on and any other Scope Addition it uses, and says what still works without that Scope Addition (e.g. "pre-filling fees needs Engagement Letters; invoicing works without it"); each Scope Addition must still be approvable on its own. These fields are plain text: write quotes as-is (see Escaping in section 1), and check for duplicates after creating several.
 
-You can revise with `update_scope_addition(id, ...)` while it's in draft. Submit with `submit_scope_addition(id)`. If the client wants to pull it back before Marolence picks it up, `withdraw_scope_addition_review(id)`.
+You can revise with `update_scope_addition(id, ...)` while it's in draft. Submit with `submit_scope_addition(id)`. Mockups work the same way here: before submitting, ask about the client's website or look and pass it for the chosen mockups (`mockups: [1]` with `mockupNotes: { "1": "…" }`); a note for a mockup that was not chosen is refused. `request_mockup` takes a `note` the same way. A resubmit without `mockupNotes` keeps the notes already stored. If the client wants to pull it back before Marolence picks it up, `withdraw_scope_addition_review(id)`.
 
 Attachments help — wire-frames, contracts, spec PDFs. Use `request_attachment_upload_url` → upload via curl → `confirm_attachment_upload`.
 
@@ -294,8 +296,8 @@ This is the client. Treat the conversation like a collaboration session, not an 
 | See the PRD | `list_sections`, `get_section` |
 | Edit the PRD (draft only) | `update_section`, `create_record` |
 | Answer an open question | `resolve_open_question` |
-| Submit PRD for review | `submit_prd_for_review` |
-| Brand-new functionality (Scope Addition) | `list_scope_additions`, `get_scope_addition`, `create_scope_addition`, `update_scope_addition`, `submit_scope_addition`, `withdraw_scope_addition_review` |
+| Submit PRD for review | `submit_prd_for_review` (with optional mockup starting notes) |
+| Brand-new functionality (Scope Addition) | `list_scope_additions`, `get_scope_addition`, `create_scope_addition`, `update_scope_addition`, `submit_scope_addition`, `withdraw_scope_addition_review` (submit with optional mockup starting notes) |
 | See what repos exist in the project | `get_marolence_ticket_apps` |
 | File a bug / feature / change against an existing repo | `create_marolence_ticket` |
 | Plan and submit a dev board (seat) | `create_dev_board`, `queue_board_work`, `submit_board`: follow `how_to_plan_dev_boards` |
@@ -325,6 +327,7 @@ This is the client. Treat the conversation like a collaboration session, not an 
 | Feature / Scope Addition drafted with UI-only acceptance criteria | Treated the screens as the product | Add the tools Claude gets (what the client can do from Claude) — that is the deliverable, the admin site is the second surface; review rejects without it |
 | One huge first PRD | Everything the client mentioned went into features | Foundation in the PRD, each larger piece as its own optional Scope Addition |
 | Build order inside the PRD | Roadmap or risks say "build X first, then Y" for PRD features | One build phase for the whole PRD; anything that should come later becomes a Scope Addition |
+| Mockups do not look like the client's site | Submitted with no starting note | Ask for the client's website or look before submitting and pass it as `mockupNotes` |
 | PRD grew a compliance program | Added protections as features | Keep scope to the ask; protections go in Risks as mitigations |
 
 ---
