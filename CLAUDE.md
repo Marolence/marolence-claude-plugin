@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working in any 
 
 3. **Check In Before Major Changes** - Before making any significant changes, present the plan for verification.
 
-4. **High-Level Explanations** - For every step, provide a brief high-level explanation of what changes were made.
+4. **High-Level Explanations** - When the work is done, give one brief high-level explanation of what changed. Not step by step while you work: everything you write, the developer has to read.
 
 5. **Simplicity First** - Make every task and code change as simple as possible. Avoid massive or complex changes. Every change should impact as little code as possible.
 
