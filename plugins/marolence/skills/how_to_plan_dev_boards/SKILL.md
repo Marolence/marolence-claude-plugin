@@ -49,6 +49,14 @@ At the start, call `get_watch_page` and open its url once in the browser pane be
 
 Order among boards: `set_board_run_order` is a wish (1 = next). When a board truly can't start until another has shipped, use `update_board_goal` with `dependsOn`.
 
+## Test on development, never on production
+
+- Every test step and every line of it is done on your development environment, before the board ships. Never write a step that runs after the ship, on a live address, on a live record or through your live connector.
+- A board cannot ship until its steps pass, so a step that says "after ship" blocks its own board.
+- A waiting item is something a person must do, not a test. "After the ship, add this setting on production" is a good waiting item. "After the ship, check that it works on production" is not one: do not add it.
+- If development has no data to show something (for example records that live in an outside system), say so in the board's goal and tell Marolence. Do not move the test to production.
+- If a hosted run wrote a step that tests production, change it or remove it, and say so on the board.
+
 ## List every ticket's files
 
 A board can't be submitted until each ticket lists the files it will change. The list is what keeps two pieces of work from colliding.

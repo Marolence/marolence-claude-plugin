@@ -30,6 +30,14 @@ A board reaches **ready_to_test** when it is built and on the development enviro
 
 **One step at a time.** Give the client one step's lines and what they should see, wait for their answer, record it, then give the next. Never post the whole plan at once.
 
+**On development only.** The plan is walked before the board ships, on the development environment.
+
+- A step or line that names a live address, a live record, your live connector or "after the ship" is a mistake in the plan, whoever wrote it. Do not walk it and do not mark it passed. Rewrite it for development, or remove it and say why on the board.
+- If development cannot show it because the data lives only on production or in an outside system, tell Marolence what data is missing.
+- Some waiting items can only be done after the ship, such as adding a setting on production. Those are things a person sets up. They are never a test or a check on production.
+
+Then, for each step:
+
 - **Starting a step**: `record_test_verdicts` with `attempt: true`.
 - The client does the clicking. Don't drive the product for them, even with a browser tool: they notice what you can't (wording, layout, how it feels).
 - Confirm the thing the `expectation` names, not a general impression. "It says sent" is not "it arrived".
