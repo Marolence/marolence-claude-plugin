@@ -112,16 +112,16 @@ Phases and tasks are made by the platform (the task proposer and the phase group
 
 Support-ticket changes are trusted and apply immediately, with you recorded on the ticket for attribution (there is no approval queue):
 
-- `update_ticket` — edit a ticket's content fields (title, description, type, priority) with a `from` snapshot of the current values (optimistic concurrency); status stays pipeline-derived
+- `update_ticket` — edit a ticket's content fields (title, description, type, priority) with a `from` snapshot of the current values (optimistic concurrency); status stays platform-derived
 - `delete_ticket` — soft-delete a ticket that shouldn't be worked (duplicate, invalid, works-as-intended, resolved without code); requires a reason, recorded for the audit trail. Refused while the ticket rides an active chain (`detach_from_chain`, `abandon_work`, or ship it first) or is already verified. (The old `skip_ticket` flow is retired — deletion with a reason replaced it.)
 
 **File tickets under the client's name when the work is theirs.** `create_marolence_ticket` takes `submittedBy`. When a ticket exists because of a client's ask — a companion ticket in a sibling repo, the MCP-tool half of their feature, the follow-up or retirement their decision implies, a ticket you write from their email or meeting — set `submittedBy` to the client contact who asked (e.g. 'Chuck Nunez'), not yourself. The client's shipped updates list the tickets they submitted with their current state, so a client-driven ticket filed under a developer's name is invisible to them and their update reads "not planned yet" while the work ships. `submittedBy` is not editable afterwards (re-file and delete the wrong one). File under your own name only for work that is genuinely Marolence's (platform maintenance, compliance, a bug you found on your own). Say in the description where the ask came from (date, ticket, email).
 
 ### Rules you must follow
 
-1. **Never try to set status (`pending`, `in_progress`, `completed`) manually.** Status is derived by the MDM backend pipeline from commit analysis. There are no tools to set it, and attempting to do so via direct DB calls or REST would be wrong.
+1. **Never try to set status (`pending`, `in_progress`, `completed`) manually.** Status is derived by the platform: accept completes every member of the chain it ships. There are no tools to set it, and attempting to do so via direct DB calls or REST would be wrong.
 2. **Never edit phases or tasks at all: they are the platform's.** No REST calls, no direct DB writes.
-3. **Use `claim_ticket` to signal intent** on a support ticket — it just assigns the ticket to the current user; status stays pipeline-derived. Content fixes go through `update_ticket`; tickets that shouldn't be worked at all are `delete_ticket`-ed with a reason.
+3. **Use `claim_ticket` to signal intent** on a support ticket — it just assigns the ticket to the current user; status stays platform-derived. Content fixes go through `update_ticket`; tickets that shouldn't be worked at all are `delete_ticket`-ed with a reason.
 4. **When the user wants a "current view", call `my_phases` first.** Don't rely on stale in-memory state — the current values may have changed (other sessions, pipeline updates).
 
 ### Why this model exists
