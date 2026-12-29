@@ -57,6 +57,16 @@ Order among boards: `set_board_run_order` is a wish (1 = next). When a board tru
 - If development has no data to show something (for example records that live in an outside system), say so in the board's goal and tell Marolence. Do not move the test to production.
 - If a hosted run wrote a step that tests production, change it or remove it, and say so on the board.
 
+### When development cannot show it
+
+Some features read an outside system live, and development has no data from it. Then:
+
+1. Write in the board's goal, in one line, what development cannot show and why.
+2. Ask in the ticket for scripted tests of each case you care about, with real examples of the data: what a normal record looks like, an empty one, and the odd ones.
+3. Give the board one developer step: Marolence runs those tests and reads the code. That is what lets the board ship.
+4. Keep client steps only for what development can show, such as who is allowed to use the tool and what it says when there is nothing to read.
+5. After it ships, just use it. That is not a test step. If something is wrong, file a ticket with the example.
+
 ## List every ticket's files
 
 A board can't be submitted until each ticket lists the files it will change. The list is what keeps two pieces of work from colliding.
